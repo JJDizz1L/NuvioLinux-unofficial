@@ -23,7 +23,7 @@ license=('GPL3')
 # NOTE: no 'libstdc++' — gcc-libs provides the C++ runtime on vanilla Arch;
 # a package by that name only exists in CachyOS repos (pkgrel 2 fix).
 depends=('mpv' 'webkit2gtk-4.1' 'gtk3' 'glibc' 'gcc-libs' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'libxi' 'libxtst')
-makedepends=('jdk21-temurin' 'mpv' 'webkit2gtk-4.1' 'gtk3' 'libxcomposite' 'libxext' 'gcc' 'cmake')
+makedepends=('jdk21-temurin' 'mpv' 'webkit2gtk-4.1' 'gtk3' 'libxcomposite' 'libxext' 'gcc' 'cmake' 'android-sdk' 'android-platform' 'android-sdk-build-tools')
 install=nuvio-linux.install
 provides=("${pkgname}")
 conflicts=("${pkgname}")
@@ -35,6 +35,10 @@ sha256sums=('52840db9ac6fab62862d1f01b08592c2f2bbda74bb99de0f4b32b8e0ed7fe8b1')
 # or -march=v3|v4 JAVA_HOME from the environment would otherwise silently
 # produce a non-portable bundled runtime. Edit here to override.
 export JAVA_HOME="/usr/lib/jvm/java-21-temurin"
+# Android SDK (system package) — required at Gradle configuration time since
+# upstream 0.1.41-alpha (`:baselineprofile` Android test module), even for
+# desktop-only builds. Set UNCONDITIONALLY for the same reason as JAVA_HOME.
+export ANDROID_HOME="/opt/android-sdk"
 export GRADLE_OPTS="-Dorg.gradle.parallel=false"
 
 build() {

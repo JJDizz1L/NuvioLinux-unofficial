@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +67,6 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.DisintegrationRequest
 import com.nuvio.app.core.ui.LocalNuvioNavBarScrollState
-import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioNavBarScrollState
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
@@ -91,12 +91,10 @@ import com.nuvio.app.features.profiles.AvatarCatalogItem
 import com.nuvio.app.features.profiles.AvatarRepository
 import com.nuvio.app.features.profiles.MAX_PROFILES
 import com.nuvio.app.features.profiles.NuvioProfile
-import com.nuvio.app.features.profiles.ProfileBackgroundBackdrop
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.profiles.ProfileSwitcherTab
 import com.nuvio.app.features.profiles.SidebarProfileSwitcherStack
 import com.nuvio.app.features.search.SearchScreen
-import com.nuvio.app.features.settings.AppBrandWordmark
 import com.nuvio.app.features.settings.NavBarStyle
 import com.nuvio.app.features.settings.SettingsScreen
 import com.nuvio.app.features.settings.ThemeSettingsRepository
@@ -108,7 +106,6 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.flow.Flow
 import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.app_brand_name
 import nuvio.composeapp.generated.resources.compose_nav_home
 import nuvio.composeapp.generated.resources.compose_nav_library
 import nuvio.composeapp.generated.resources.compose_nav_profile
@@ -349,7 +346,9 @@ internal fun TabletFloatingTopBar(
     val hasSettingsDrawer = selectedTab == AppScreenTab.Settings && (windowWidth == null || windowWidth >= 960.dp)
     val supportsScrollFrostedHaze = selectedTab == AppScreenTab.Home || hasSettingsDrawer
     val scrollThreshold = if (selectedTab == AppScreenTab.Settings) 70f else 35f
-    val isScrolledAwayFromTop = scrollState != null && scrollState.totalScrollOffset > scrollThreshold
+    val isScrolledAwayFromTop by remember(scrollState, scrollThreshold) {
+        derivedStateOf { (scrollState?.totalScrollOffset ?: 0f) > scrollThreshold }
+    }
     val isScrolled = supportsScrollFrostedHaze && isScrolledAwayFromTop
     val isFrosted = isScrolled || isHovered || isProfileSwitcherOpen
 
@@ -701,46 +700,6 @@ private fun TabletTopPillItem(
                 )
             }
         }
-    }
-}
-
-@Composable
-internal fun AppLoadingContent(
-    modifier: Modifier = Modifier,
-) {
-    val tokens = MaterialTheme.nuvio
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AppBrandWordmark(
-                contentDescription = stringResource(Res.string.app_brand_name),
-                modifier = Modifier
-                    .fillMaxWidth(0.48f)
-                    .height(44.dp),
-            )
-            Spacer(modifier = Modifier.height(tokens.spacing.sectionGap))
-            NuvioLoadingIndicator()
-        }
-    }
-}
-
-@Composable
-internal fun AppLaunchOverlay(
-    profile: NuvioProfile?,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.zIndex(NuvioTokens.Z.dialog),
-    ) {
-        ProfileBackgroundBackdrop(
-            profile = profile,
-            modifier = Modifier.fillMaxSize(),
-        )
-        AppLoadingContent(modifier = Modifier.fillMaxSize())
     }
 }
 

@@ -5,8 +5,9 @@ import com.nuvio.app.core.storage.DesktopCache
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
-internal fun interface NativePlayerEventSink {
+internal interface NativePlayerEventSink {
     fun onPlayerEvent(type: String, value: Double)
+    fun onPlayerLog(prefix: String, level: Int, text: String)
 }
 
 internal object NativePlayerBridge {
@@ -57,6 +58,7 @@ internal object NativePlayerBridge {
         hostViewPtr: Long,
         sourceUrl: String,
         headerLines: Array<String>,
+        lavfOptions: String,
         playWhenReady: Boolean,
         initialPositionMs: Long,
         controlsPageUrl: String,

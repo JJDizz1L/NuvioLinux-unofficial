@@ -153,10 +153,12 @@ fun main(args: Array<String>) {
             LaunchedEffect(window, appIconState.selected) {
                 val backgroundSuffix = "-transparent"
                 val iconPath = "icons/app-icon-${appIconState.selected.key}$backgroundSuffix.png"
-                Thread.currentThread().contextClassLoader.getResourceAsStream(iconPath)?.use { stream ->
-                    ImageIO.read(stream)?.let { image ->
-                        window.iconImages = listOf(image)
+                runCatching {
+                    Thread.currentThread().contextClassLoader.getResourceAsStream(iconPath)?.use { stream ->
+                        ImageIO.read(stream)
                     }
+                }.getOrNull()?.let { image ->
+                    window.iconImages = listOf(image)
                 }
             }
 
@@ -187,7 +189,7 @@ fun main(args: Array<String>) {
                         if (!isFullscreen && restoresMaximizedWindowPlacement) {
                             DesktopWindowModeStorage.saveWasMaximized(placement == WindowPlacement.Maximized)
                         }
-                        val isWindowed = placement == WindowPlacement.Floating && !isFullscreen
+                        val isWindowed = placement == WindowPlacement.Floating && !isFullscreen && !windowState.isMinimized
                         if (isWindowed && position.isSpecified) {
                             DesktopWindowModeStorage.saveWindowedGeometry(
                                 DesktopWindowGeometry(

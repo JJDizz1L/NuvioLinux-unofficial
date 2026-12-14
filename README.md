@@ -50,10 +50,10 @@ paru -S nuvio-linux-git      # built from the upstream Dev branch
 ### From a release (no AUR helper)
 
 ```bash
-curl -LO https://github.com/JJDizz1L/NuvioLinux-unofficial/releases/download/v0.1.42alpha-1/nuvio-linux-gpg-key.asc
+curl -LO https://github.com/JJDizz1L/NuvioLinux-unofficial/releases/download/v0.1.43beta-1/nuvio-linux-gpg-key.asc
 sudo pacman-key --add nuvio-linux-gpg-key.asc
 sudo pacman-key --lsign-key 9201A54A09675CBEBAD08647EDDA55C8236D6C88
-sudo pacman -U https://github.com/JJDizz1L/NuvioLinux-unofficial/releases/download/v0.1.42alpha-1/nuvio-linux-0.1.42alpha-1-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/JJDizz1L/NuvioLinux-unofficial/releases/download/v0.1.43beta-1/nuvio-linux-0.1.43beta-1-x86_64.pkg.tar.zst
 ```
 
 Verify the download first with `SHA256SUMS.txt` and
@@ -73,8 +73,10 @@ makepkg -si
 Build requirements:
 
 - `base-devel`
-- `jdk21-temurin` (AUR) — baseline x86-64 Temurin 21, used to build the
-  bundled runtime. Do **not** substitute an `-march=v3/v4` JDK build; the
+- `jdk21-temurin` (AUR) — baseline x86-64 Temurin 21, the Gradle
+  daemon/build JVM; and `jdk25-temurin` (AUR) — baseline Temurin 25
+  desktop toolchain that provides the bundled runtime (since upstream
+  `0.1.43-beta`). Do **not** substitute `-march=v3/v4` JDK builds; the
   bundled runtime would not run on older CPUs.
 - `mpv`, `webkit2gtk-4.1`, `gtk3`, `libxcomposite`, `libxext` — headers for
   the native player bridge, which is compiled at build time and links the
@@ -85,7 +87,7 @@ resolved by pacman automatically.
 
 ## Package details
 
-- Self-contained app image in `/opt/Nuvio` with a bundled Temurin 21 runtime;
+- Self-contained app image in `/opt/Nuvio` with a bundled Temurin runtime;
   launcher at `/usr/bin/nuvio`
 - Playback via **system libmpv** — hardware acceleration follows your mpv /
   VA-API / VDPAU setup
@@ -95,7 +97,7 @@ resolved by pacman automatically.
 
 ## Releases
 
-Tagged `v<upstream-version-without-hyphens>-<pkgrel>` (e.g. `v0.1.42alpha-1`). Each release
+Tagged `v<upstream-version-without-hyphens>-<pkgrel>` (e.g. `v0.1.43beta-1`). Each release
 ships the built package, its detached GPG signature, `SHA256SUMS.txt`, the
 signing public key, and the `PKGBUILD` used to build it.
 

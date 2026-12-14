@@ -7,11 +7,11 @@
 # The public key lives in nuvio-linux-gpg-key.asc next to this file
 # (pseudonymous packaging key — see AGENTS.md).
 
-_upstream_tag="0.1.42-alpha"
+_upstream_tag="0.1.43-beta"
 
 pkgname=nuvio-linux
 # Upstream VERSION_NAME with the hyphen stripped (makepkg forbids '-').
-pkgver=0.1.42alpha
+pkgver=0.1.43beta
 pkgrel=1
 pkgdesc="Nuvio desktop media player — upstream source packaged for Arch Linux"
 arch=('x86_64')
@@ -23,17 +23,20 @@ license=('GPL3')
 # NOTE: no 'libstdc++' — gcc-libs provides the C++ runtime on vanilla Arch;
 # a package by that name only exists in CachyOS repos (pkgrel 2 fix).
 depends=('mpv' 'webkit2gtk-4.1' 'gtk3' 'glibc' 'gcc-libs' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'libxi' 'libxtst')
-makedepends=('jdk21-temurin' 'mpv' 'webkit2gtk-4.1' 'gtk3' 'libxcomposite' 'libxext' 'gcc' 'cmake' 'android-sdk' 'android-platform' 'android-sdk-build-tools')
+makedepends=('jdk21-temurin' 'jdk25-temurin' 'mpv' 'webkit2gtk-4.1' 'gtk3' 'libxcomposite' 'libxext' 'gcc' 'cmake' 'android-sdk' 'android-platform' 'android-sdk-build-tools')
 install=nuvio-linux.install
 provides=("${pkgname}")
 conflicts=("${pkgname}")
 options=('!strip')
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/NuvioMedia/NuvioDesktop/archive/refs/tags/${_upstream_tag}.tar.gz")
-sha256sums=('ee78e6d023d8306dbc680800d938c3249fd6d10fbf93360643e4c1797df65cc6')
+sha256sums=('ac50acd3e3f073d6e6a5e22d692110c953deaae8980fd2f8191749c56ebac25d')
 
-# Baseline x86-64 JDK (Temurin 21 LTS, AUR) — set UNCONDITIONALLY: a stale
+# Baseline x86-64 JDKs (Temurin, AUR) — set UNCONDITIONALLY: a stale
 # or -march=v3|v4 JAVA_HOME from the environment would otherwise silently
-# produce a non-portable bundled runtime. Edit here to override.
+# produce a non-portable build. JAVA_HOME pins the Gradle daemon JVM (21);
+# since upstream 0.1.43-beta the desktop compile/jpackage toolchain is
+# JDK 25 (jdk25-temurin in makedepends) and provides the bundled runtime.
+# Edit here to override.
 export JAVA_HOME="/usr/lib/jvm/java-21-temurin"
 # Android SDK (system package) — required at Gradle configuration time since
 # upstream 0.1.41-alpha (`:baselineprofile` Android test module), even for
